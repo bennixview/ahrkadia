@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AHRKADIA — Ein Solarpunk-Hof an der Ahr</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ TITELBILDSCHIRM ============ -->
+<div id="title-screen" class="screen">
+  <canvas id="title-canvas" width="256" height="120"></canvas>
+  <h1 class="logo">AHRKADIA</h1>
+  <p class="subtitle">Ein Solarpunk-Hof an der Ahr</p>
+  <div class="title-story">
+    <p>Anno 2035. Hoch über der Ahr, in einem steilen Seitental zwischen
+    Schiefer-Weinbergen und Wald, liegt der <b>Sonnenhof</b>. Das Stromnetz endet
+    zwei Kilometer talwärts — hier oben versorgst du dich selbst.</p>
+    <p>Zum Glück arbeiten die Anlagen mit KI und ein paar eigenwillige Roboter
+    nehmen dir die Arbeit ab. <b>Energie ist alles:</b> Sonne und Wind treiben
+    Weinberg, Lachsteiche, Wald und Gewächshaus an. Geht der Strom aus, stehen
+    die Maschinen — und die Erträge brechen ein.</p>
+    <p>Baue den Hof aus, verkaufe Wein, Honig, Lachs und Käse auf dem Markt
+    (und überlebe die Sprüche von Marktweib Gerlinde), und erzeuge irgendwann so
+    viel sauberen Strom, dass sich ein <b>Netzanschluss</b> lohnt — dann verkaufst
+    du deinen Überschuss und wirst vom Selbstversorger zum Stromexporteur des
+    Tals.</p>
+  </div>
+  <button id="btn-start" class="btn btn-big">▶ Den Sonnenhof übernehmen</button>
+  <p class="credits">Drittes Schwesterspiel zu KIPPO & BANNOCK · Pixel-Art von Benjamin Wirtz</p>
+</div>
+
+<!-- ============ SPIELBILDSCHIRM ============ -->
+<div id="game-screen" class="screen hidden">
+
+  <!-- Statusleiste -->
+  <div id="statusbar">
+    <span class="stat" id="st-betreiber">Robin</span>
+    <span class="stat">Anno <b id="st-year">2035</b></span>
+    <span class="stat">⚡ Autarkie <b id="st-autarkie">100</b>%</span>
+    <span class="stat">🔋 <b id="st-akku">8</b> kWh</span>
+    <span class="stat">🤖 <b id="st-roboter">1</b></span>
+    <span class="stat coin">💶 <b id="st-geld">4000</b> €</span>
+    <button id="btn-music" class="music-toggle" title="Musik aus" aria-label="Musik ausschalten" aria-pressed="true">🎵</button>
+  </div>
+
+  <div id="main-layout">
+
+    <!-- Linke Spalte: Szene + Energie + Hof -->
+    <div id="left-col">
+      <div class="panel scene-panel">
+        <canvas id="scene"></canvas>
+      </div>
+
+      <div class="panel">
+        <h3>Energiebilanz <span id="wetter-tag" style="float:right;font-size:9px;color:var(--ink-dim)"></span></h3>
+        <div class="meter autarkie" id="m-autarkie">
+          <div class="lbl"><span>Autarkiegrad (Deckung des Bedarfs)</span><span id="autarkie-val">100%</span></div>
+          <div class="bar"><div class="fill"></div></div>
+        </div>
+        <div class="meter akku" id="m-akku">
+          <div class="lbl"><span>Akkustand</span><span id="akku-val">8/30 kWh</span></div>
+          <div class="bar"><div class="fill"></div></div>
+        </div>
+        <div class="owned">
+          <span>🔆 Erzeugung <b id="o-gen">–</b> kWh</span>
+          <span>🔌 Bedarf <b id="o-verbrauch">–</b> kWh</span>
+          <span>🔆 Solar <b id="o-solar">2</b></span>
+          <span>🌀 Wind <b id="o-wind">0</b></span>
+          <span>🔋 Akku <b id="o-akku">1</b></span>
+          <span>⚡ Wechselr. <b id="o-wr">1</b></span>
+          <span>🔌 Netz <b id="o-netz">nein</b></span>
+          <span>🌱 Linien <b id="o-linien">1</b></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Hof-Übersicht</h3>
+        <div class="owned" id="hof-overview"></div>
+      </div>
+    </div>
+
+    <!-- Rechte Spalte: Aktionen -->
+    <div id="right-col">
+      <div class="tabs">
+        <button class="tab active" data-tab="energie">🔆 Energie</button>
+        <button class="tab" data-tab="linien">🌱 Linien</button>
+        <button class="tab" data-tab="roboter">🤖 Roboter</button>
+        <button class="tab" data-tab="markt">🛒 Markt</button>
+        <button class="tab" data-tab="meilen">🏆 Ziele</button>
+      </div>
+
+      <!-- ENERGIE -->
+      <div class="tabpane active" id="tab-energie">
+        <p class="market">Sonne & Wind treiben den ganzen Hof an. Erst Erzeugung, dann ausbauen.</p>
+        <div id="anlagen-list"></div>
+        <p class="hint">Solar liefert wetterabhängig Strom, Wind ergänzt bei trüben Jahren. Der <b>Wechselrichter</b> begrenzt, wie viel Strom überhaupt nutzbar ist — viele Module ohne Wechselrichter bringen nichts. Der <b>Akku</b> puffert schlechte Jahre. Der <b>Netzanschluss</b> wird erst baubar, wenn du genug Überschuss erzeugst.</p>
+      </div>
+
+      <!-- LINIEN -->
+      <div class="tabpane" id="tab-linien">
+        <p class="market">Produktionslinien verbrauchen Strom & Roboter-Arbeitskraft.</p>
+        <div id="linien-list"></div>
+        <p class="hint">Jede Linie braucht Energie und einen Roboter. Bei Strommangel laufen sie gedrosselt — Lachs & Vieh leiden zuerst. Defekte senken den Ertrag, bis du reparierst.</p>
+      </div>
+
+      <!-- ROBOTER -->
+      <div class="tabpane" id="tab-roboter">
+        <p class="market">Arbeitskraft: <b id="robo-slots">1</b> belegt von <b id="robo-need">1</b> benötigt.</p>
+        <div id="roboter-list"></div>
+        <p class="hint">Roboter automatisieren die Linien (so kommst du mit wenig Personal aus), ziehen aber selbst Strom. Der Wartungsbot senkt Defektrisiken und halbiert Reparaturkosten.</p>
+      </div>
+
+      <!-- MARKT -->
+      <div class="tabpane" id="tab-markt">
+        <p class="market">Marktpreise dieses Jahr (€/Einheit, schwankend):</p>
+        <div id="markt-list"></div>
+        <p class="hint" id="markt-note">Beim Jahresverkauf hast du es mit Marktweib Gerlinde, dem Besserwisser-Nachbarn Ewald, Bot „Heinz" und der Genossenschaft zu tun — gelegentlich darfst du sogar handeln.</p>
+      </div>
+
+      <!-- ZIELE / ERRUNGENSCHAFTEN -->
+      <div class="tabpane" id="tab-meilen">
+        <p class="market">Vom Selbstversorger zum klimapositiven Stromexporteur.</p>
+        <div id="meilen-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chronik + Jahresabschluss -->
+  <div id="bottombar">
+    <div id="chronik" class="panel">
+      <h3>Hof-Chronik</h3>
+      <ul id="log"></ul>
+    </div>
+    <button id="btn-endturn" class="btn btn-big">Jahr abschließen ▶</button>
+  </div>
+</div>
+
+<!-- ============ OVERLAY (Ereignis / Meilenstein / Verhandlung / Capstone) ============ -->
+<div id="overlay" class="hidden">
+  <div id="overlay-box">
+    <canvas id="overlay-canvas" width="200" height="120" class="hidden"></canvas>
+    <h2 id="overlay-title"></h2>
+    <p id="overlay-text"></p>
+    <button id="overlay-btn" class="btn btn-big">Weiter</button>
+  </div>
+</div>
+
+<script src="scene.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

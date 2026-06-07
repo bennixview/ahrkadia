@@ -1,0 +1,243 @@
+/* ============================================================
+   AHRKADIA — Ein Solarpunk-Hof an der Ahr
+   Retro-Pixel-Optik (C64/NES-Anmutung), warme Solarpunk-Palette.
+   ============================================================ */
+
+/* Lokal gehostete Schrift (kein externer Google-Fonts-Zugriff,
+   DSGVO-konform). „Press Start 2P" steht unter der SIL Open Font
+   License 1.1 — siehe fonts/OFL.txt. */
+@font-face{
+  font-family:'Press Start 2P';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url('fonts/press-start-2p-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{
+  font-family:'Press Start 2P';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url('fonts/press-start-2p-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root{
+  --bg:        #0e2018;   /* dunkles Tannengrün */
+  --bg2:       #143026;
+  --panel:     #1c3a2c;
+  --panel2:    #2a5040;
+  --ink:       #eef3e6;   /* warmes Off-White */
+  --ink-dim:   #a9c0a8;
+  --gold:      #ffcc44;
+  --green:     #7cc24a;
+  --red:       #e0623c;   /* Terracotta-Warnung */
+  --blue:      #3f8fc0;
+  --teal:      #2bbfae;
+  --shadow:    #061410;
+  --frame:     #4f8a5e;
+}
+
+*{ box-sizing:border-box; }
+
+html,body{
+  margin:0; padding:0;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 2px, transparent 2px 4px), /* scanlines */
+    radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 70%);
+  color:var(--ink);
+  font-family:'Press Start 2P', 'Courier New', monospace;
+  font-size:11px;
+  line-height:1.7;
+  image-rendering:pixelated;
+  -webkit-font-smoothing:none;
+  min-height:100vh;
+}
+
+b{ color:var(--gold); }
+h2,h3{ color:var(--gold); margin:0 0 8px; font-weight:normal; }
+h3{ font-size:11px; border-bottom:2px solid var(--frame); padding-bottom:5px; }
+hr{ border:none; border-top:2px dashed var(--frame); margin:12px 0; }
+
+/* ---------- Screens ---------- */
+.screen{ max-width:1080px; margin:0 auto; padding:16px; }
+.hidden{ display:none !important; }
+
+/* ---------- Pixel-Panel ---------- */
+.panel{
+  background:var(--panel);
+  border:3px solid var(--frame);
+  box-shadow: inset -3px -3px 0 var(--shadow), inset 3px 3px 0 var(--panel2), 0 0 0 3px var(--shadow);
+  padding:12px;
+  margin-bottom:12px;
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  font-family:inherit; font-size:11px;
+  color:var(--bg); background:var(--gold);
+  border:none;
+  padding:10px 14px;
+  cursor:pointer;
+  box-shadow: inset -3px -3px 0 #a98a28, inset 3px 3px 0 #ffe9a0;
+  text-transform:uppercase;
+}
+.btn:hover{ background:#f2d574; }
+.btn:active{ box-shadow: inset 3px 3px 0 #a98a28, inset -3px -3px 0 #ffe9a0; transform:translate(1px,1px); }
+.btn-big{ display:block; width:100%; padding:14px; font-size:13px; margin-top:8px; }
+.btn.disabled,.btn:disabled{ background:#4a5a4e; color:#27332b; box-shadow:inset -3px -3px 0 #36443a, inset 3px 3px 0 #5e7062; cursor:not-allowed; }
+/* grüner Bau-Knopf */
+.btn.build{ background:var(--green); color:var(--bg); box-shadow: inset -3px -3px 0 #4f8a30, inset 3px 3px 0 #aee07a; }
+.btn.build:hover{ background:#8fd45a; }
+/* teal Tech-/Reparatur-Knopf */
+.btn.tech{ background:var(--teal); color:var(--bg); box-shadow: inset -3px -3px 0 #1c8a7e, inset 3px 3px 0 #7fe6da; }
+.btn.tech:hover{ background:#46d6c6; }
+
+/* ============ TITELBILDSCHIRM ============ */
+#title-screen{ text-align:center; padding-top:24px; }
+#title-canvas{ width:512px; max-width:90%; image-rendering:pixelated; image-rendering:crisp-edges; margin-bottom:4px; }
+.logo{
+  font-size:50px; color:var(--gold); margin:0; letter-spacing:4px;
+  text-shadow:4px 4px 0 var(--teal), 8px 8px 0 var(--shadow);
+}
+.subtitle{ color:var(--green); font-size:13px; margin:6px 0 18px; }
+.title-story{
+  max-width:640px; margin:0 auto 18px; text-align:left;
+  background:var(--panel); border:3px solid var(--frame);
+  box-shadow: inset -3px -3px 0 var(--shadow), inset 3px 3px 0 var(--panel2);
+  padding:16px; line-height:1.9;
+}
+.title-story p{ margin:0 0 12px; }
+.credits{ color:var(--ink-dim); font-size:9px; margin-top:14px; }
+#title-screen .btn-big{ max-width:360px; margin:0 auto; }
+
+/* ============ STATUSLEISTE ============ */
+#statusbar{
+  display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center;
+  background:var(--bg2); border:3px solid var(--frame);
+  box-shadow:inset -3px -3px 0 var(--shadow), inset 3px 3px 0 var(--panel2);
+  padding:10px 14px; margin-bottom:12px;
+}
+.stat{ white-space:nowrap; }
+.stat.coin{ margin-left:auto; color:var(--gold); }
+.music-toggle{
+  font-family:inherit; font-size:12px; line-height:1; cursor:pointer;
+  background:var(--panel); color:var(--ink);
+  border:3px solid var(--frame);
+  box-shadow:inset -2px -2px 0 var(--shadow), inset 2px 2px 0 var(--panel2);
+  padding:4px 6px;
+}
+.music-toggle:hover{ background:var(--panel2); }
+.music-toggle:active{ box-shadow:inset 2px 2px 0 var(--shadow); }
+
+/* ============ LAYOUT ============ */
+#main-layout{ display:flex; gap:12px; align-items:flex-start; }
+#left-col{ flex:1 1 52%; min-width:0; }
+#right-col{ flex:1 1 48%; min-width:0; }
+
+.scene-panel{ padding:6px; }
+#scene{
+  width:100%; display:block;
+  image-rendering:pixelated; image-rendering:crisp-edges;
+  background:#16315a;
+}
+
+/* Ressourcen-Raster */
+.owned{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
+.owned span{ font-size:10px; }
+
+/* Meter-Balken (Autarkie / Akku) */
+.meter{ margin:8px 0; }
+.meter .lbl{ font-size:9px; color:var(--ink-dim); display:flex; justify-content:space-between; margin-bottom:3px; }
+.meter .bar{ height:10px; background:var(--bg); border:2px solid var(--frame); position:relative; }
+.meter .fill{ height:100%; width:0; transition:width .25s; }
+.meter.autarkie .fill{ background:var(--green); }
+.meter.akku .fill{ background:var(--teal); }
+.meter.autarkie.low .fill{ background:var(--red); box-shadow:0 0 8px var(--red); }
+
+/* ============ TABS ============ */
+.tabs{ display:flex; gap:3px; margin-bottom:-3px; position:relative; z-index:2; }
+.tab{
+  font-family:inherit; font-size:9px; cursor:pointer;
+  background:var(--panel); color:var(--ink-dim);
+  border:3px solid var(--frame); border-bottom:none;
+  padding:9px 5px; flex:1;
+}
+.tab.active{ background:var(--panel2); color:var(--gold); }
+.tabpane{
+  display:none;
+  background:var(--panel2);
+  border:3px solid var(--frame);
+  box-shadow: inset -3px -3px 0 var(--shadow);
+  padding:14px; min-height:340px;
+}
+.tabpane.active{ display:block; }
+
+.market{ color:var(--green); font-size:10px; margin:0 0 12px; }
+.hint{ color:var(--ink-dim); font-size:9px; line-height:1.8; margin-top:14px; }
+
+/* ---------- Listen (Anlagen / Linien / Roboter / Markt / Meilen) ---------- */
+.build-item{
+  border:2px solid var(--frame); padding:8px 10px; margin-bottom:8px;
+  background:var(--panel); display:flex; justify-content:space-between; align-items:center; gap:8px;
+}
+.build-item .bi-info{ flex:1; min-width:0; }
+.build-item .bi-name{ color:var(--gold); }
+.build-item .bi-desc{ font-size:9px; color:var(--ink-dim); line-height:1.7; }
+.build-item .btn{ font-size:9px; padding:8px 10px; white-space:nowrap; }
+.build-item .bi-btns{ display:flex; flex-direction:column; gap:4px; white-space:nowrap; }
+.defekt{ color:var(--red); }
+.ok{ color:var(--green); }
+
+/* Markt-Tabelle */
+table.markt{ width:100%; border-collapse:collapse; margin-bottom:10px; }
+table.markt th{ color:var(--gold); font-weight:normal; font-size:9px; padding:4px; text-align:left; }
+table.markt td{ padding:4px; font-size:10px; border-bottom:1px dotted #3a5a48; }
+table.markt td.num{ text-align:right; color:var(--green); }
+
+/* Meilenstein-Liste */
+.meilen-item{ font-size:10px; margin-bottom:7px; }
+.meilen-item .mb{ font-size:9px; color:var(--ink-dim); }
+
+/* Verhandlungs-Optionen im Overlay */
+.choice{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.choice .btn{ font-size:10px; text-transform:none; }
+
+/* ============ CHRONIK / BOTTOM ============ */
+#bottombar{ display:flex; gap:12px; align-items:stretch; margin-top:4px; }
+#chronik{ flex:1; max-height:170px; overflow-y:auto; margin:0; }
+#chronik ul{ list-style:none; margin:0; padding:0; }
+#chronik li{ font-size:10px; padding:3px 0; border-bottom:1px dotted #3a5a48; line-height:1.6; }
+#chronik li.good{ color:var(--green); }
+#chronik li.bad{ color:var(--red); }
+#chronik li.epic{ color:var(--gold); }
+#chronik li.tech{ color:var(--teal); }
+#btn-endturn{ flex:0 0 210px; align-self:center; margin:0; }
+
+/* ============ OVERLAY ============ */
+#overlay{
+  position:fixed; inset:0; background:rgba(6,20,16,0.9);
+  display:flex; align-items:center; justify-content:center; z-index:50;
+}
+#overlay-box{
+  background:var(--panel); border:4px solid var(--gold);
+  box-shadow:0 0 0 4px var(--shadow), 0 0 40px rgba(255,204,68,0.3);
+  padding:24px; max-width:480px; text-align:center;
+}
+#overlay-canvas{ width:400px; max-width:100%; image-rendering:pixelated; margin-bottom:12px; }
+#overlay-text{ line-height:2; margin:8px 0 18px; }
+
+/* ---------- Responsive ---------- */
+@media(max-width:760px){
+  #main-layout{ flex-direction:column; }
+  #left-col,#right-col{ flex:1 1 auto; width:100%; }
+  #bottombar{ flex-direction:column; }
+  #btn-endturn{ flex:none; }
+  .logo{ font-size:34px; }
+}
+
+/* dünne Scrollbar */
+#chronik::-webkit-scrollbar{ width:10px; }
+#chronik::-webkit-scrollbar-thumb{ background:var(--frame); }
+#chronik::-webkit-scrollbar-track{ background:var(--bg); }
